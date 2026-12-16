@@ -1,0 +1,46 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "semantic-pipeline-compiler"
+version = "0.1.0"
+description = "Compiles semantic pipeline definitions (Semantic Pipeline Specification) into deployable Docker Compose projects."
+readme = "README.md"
+requires-python = ">=3.11"
+keywords = ["rdf", "shacl", "pipelines", "ldio", "rdf-connect", "nifi", "semantic.works"]
+dependencies = [
+    "rdfine @ git+https://github.com/DiSHACLed/rdfine@v0.6.0",
+    "rdflib>=7.0",
+    "pandas>=2.0",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "jupyter"]
+
+[project.scripts]
+semantic-pipeline-compile = "compilers.cli:main"
+rdfc-catalog-harvest = "rdfc_catalog_harvest.cli:main"
+
+[project.urls]
+Repository = "https://github.com/DiSHACLed/semantic-pipeline-compiler"
+Specification = "https://github.com/DiSHACLed/semantic-pipeline-specification"
+
+[tool.hatch.metadata]
+# rdfine is installed straight from its GitHub repository.
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/compilers", "src/rdfc_catalog_harvest"]
+
+# Ship the catalog, example pipelines and inference rules inside the
+# package (compilers/data/), so presets work from an installed wheel.
+# Editable installs read <repo>/data directly; see compilers/paths.py.
+[tool.hatch.build.targets.wheel.force-include]
+"data" = "compilers/data"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# testing_helpers.py lives next to the tests.
+pythonpath = ["tests"]
